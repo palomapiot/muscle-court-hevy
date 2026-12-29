@@ -1,0 +1,2 @@
+{ "name": "muscle-court", "version": "1.0.0", "private": true, "type": "module", "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node --env-file-if-exists=.env server/app.mjs", "test": "node --test test/core.test.mjs test/court.test.mjs" } }

@@ -1,0 +1,36 @@
+# Muscle Court plus a Cloudflare tunnel. No port is opened on this computer or on your router.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      HEVY_CLIENT_ID: ${HEVY_CLIENT_ID:?fill in .env}
+      HEVY_CLIENT_SECRET: ${HEVY_CLIENT_SECRET:?fill in .env}
+      BASE_URL: ${BASE_URL:?fill in .env}
+      DATA_KEY: ${DATA_KEY:?fill in .env}
+      BEHIND_CLOUDFLARE: "1"
+    volumes: ["data:/data"]
+    networks: [web]
+    # If someone broke into the app, they would be stuck in a read-only box without privileges.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 100
+    mem_limit: 512m
+    cpus: 1
+    logging: { options: { max-size: "10m", max-file: "3" } }
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?fill in .env}
+    networks: [web]
+    depends_on: [app]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+networks:
+  web:
+volumes:
+  data:
