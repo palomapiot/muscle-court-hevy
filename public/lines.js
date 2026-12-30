@@ -40,7 +40,7 @@ export const OWN = {
   chest: [['I hug people very hard.', 'Name one.'], ['I pushed a door that said pull.', 'With commitment, the court is told. Still no.']],
   lats: [['I opened a very heavy curtain.', 'And went back to bed.'], ['I pulled a door that said push.', 'The door is also pressing charges.']],
   upper_back: [['I sat up straight for a whole meeting.', 'There is a photo. You did not.'], ['I cannot see it, so I forgot.', 'It can see everything behind you. It saw you leave.']],
-  lower_back: [['I tied my shoes twice today.', 'Both sets were assisted.'], ['I picked up a sock.', 'And made a noise. The neighbours heard it.']],
+  lower_back: [['Every exercise is a lower back exercise if you do it wrong enough.', 'The lower back confirms this. It was there every time.'], ['I tied my shoes twice today.', 'Both sets were assisted.'], ['I picked up a sock.', 'And made a noise. The neighbours heard it.']],
   traps: [['I shrugged at every question this week.', 'Good range of motion. No load.'], ['I carry the weight of the world.', 'Log it.']],
   shoulders: [['I waved at somebody for a long time.', 'They were waving at the person behind you.'], ['I put a suitcase in the overhead locker.', 'A stranger did that for you.']],
   biceps: [['I carried a baby for an hour.', 'The baby says ten minutes. Then a chair.'], ['I brought every shopping bag in one trip.', 'Respect. But it was one trip.']],
