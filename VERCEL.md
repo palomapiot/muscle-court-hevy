@@ -58,7 +58,7 @@ In your app at [developers.hevy.com/apps](https://developers.hevy.com/apps):
 - [ ] Open the address in a private window, without being signed in to Vercel. If it asks for a Vercel login, change that in **Settings, Deployment Protection**.
 - [ ] "Try it with sample data" opens the docket.
 - [ ] "Connect Hevy" shows your own cases.
-- [ ] "Add the routine to Hevy" creates the routine in the Hevy app.
+- [ ] "Add to new routine", then "Create routine", puts the routine in the Hevy app.
 - [ ] `/privacy` shows your GitHub name and the link to the issues page.
 - [ ] "Disconnect and delete my data" works. Then connect again.
 

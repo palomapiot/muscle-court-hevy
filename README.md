@@ -13,7 +13,7 @@ Independent companion app for Hevy. Not made or endorsed by Hevy.
 ## What it does
 The app reads your workouts and finds cases: a muscle without a direct set in four weeks, a chest that gets twice the sets of your back, the same dumbbell since March, an RPE 10 followed by more reps. You hear the evidence and choose a plea. A true defence can win: if bench press really did train your triceps, you walk free.
 
-The sentence is a small routine you can add to Hevy. Once you have trained that muscle, the case closes by itself. You can share each verdict as an image.
+The sentence is a few sets of one exercise. Add it to your new routine, put in more exercises, sets and rest times if you like, and create the routine in Hevy when it is ready. Once you have trained that muscle, the case closes by itself. You can share each verdict as an image.
 
 - Every number comes from your log. Fixed rules, no AI.
 - "This one has a good reason" drops a case for eight weeks. The app never asks why.
@@ -46,13 +46,15 @@ If you host it, also set the webhook to `https://your-address/hevy-webhook`. [VE
 Muscle Court is free. Check the current [developer terms](https://developers.hevy.com/terms) to see whether creating your own Hevy app needs Hevy Pro.
 
 ## Your data
-Workouts are stored encrypted, without notes, descriptions or photos. The app cannot change a workout. It adds a routine with your sentence only when you press the button. "Disconnect and delete my data" in Profile removes everything. More in the [privacy page](public/privacy.html).
+Workouts are stored encrypted, without notes, descriptions or photos. The app cannot change a workout. It adds the routine you prepared only when you press the button. "Disconnect and delete my data" in Profile removes everything. More in the [privacy page](public/privacy.html).
 
 ## Feedback
 Found a problem or have an idea? Open an issue in this repository. Please leave out private workout data.
 
 ## How it is built
 - `public/court.js`: finds cases, judges pleas, checks sentences
+- `public/routine.js` and `public/builder.js`: the routine editor and its limits
+- `public/poster.js`: the image to share
 - `public/lines.js`: the jokes
 - `public/science.js`: the 23 papers, and what each one supports
 - `public/art.js`: the characters, drawn in SVG

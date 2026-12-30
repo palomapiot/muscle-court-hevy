@@ -26,11 +26,11 @@ const ipOf = (req) => (process.env.BEHIND_CLOUDFLARE === '1' && req.headers['cf-
 
 // Builds a routine only from exercises that exist in this person's own library, with every number checked.
 export async function saveRoutine(u, { title, notes, exercises }) {
-  if (!Array.isArray(exercises) || !exercises.length || exercises.length > 12) throw fail(400, 'Invalid routine');
+  if (!Array.isArray(exercises) || !exercises.length || exercises.length > 30) throw fail(400, 'Invalid routine');
   const T = u.templates ?? {};
   await clientFor(u).postRoutine({ routine: { title: text(title, 80) || 'Routine', folder_id: null, notes: text(notes, 1000), exercises: exercises.map((e) => {
     if (!Object.hasOwn(T, e.id)) throw fail(400, 'One exercise is not in your Hevy library.'); if (!Array.isArray(e.sets) || !e.sets.length || e.sets.length > 20) throw fail(400, 'Invalid routine');
-    return { exercise_template_id: e.id, superset_id: null, rest_seconds: range(e.rest, 0, 600), pinned_notes: e.note ? [{ content: text(e.note, 400) }] : [], sets: e.sets.map((s) => ({ type: 'normal', weight_kg: range(s.kg, 0, 500), reps: range(s.r, 1, 100), distance_meters: range(s.m, 0, 1e5), duration_seconds: range(s.s, 5, 86400), custom_metric: null })) }; }) } });
+    return { exercise_template_id: e.id, superset_id: null, rest_seconds: range(e.rest, 0, 600), pinned_notes: e.note ? [{ content: text(e.note, 400) }] : [], sets: e.sets.map((s) => ({ type: s.t === 'w' ? 'warmup' : 'normal', weight_kg: range(s.kg, 0, 500), reps: range(s.r, 1, 100), distance_meters: range(s.m, 0, 1e5), duration_seconds: range(s.s, 5, 86400), custom_metric: null })) }; }) } });
 }
 const same = (a, b) => { a = Buffer.from(String(a ?? '')); b = Buffer.from(String(b ?? '')); return a.length === b.length && timingSafeEqual(a, b); };
 export function createApp({ name, seed, extra = () => ({}), routes: mine = {}, notes = false, demo = () => ({}) }) {
