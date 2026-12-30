@@ -40,6 +40,7 @@ const liveClient = (id) => ({
   events: (since, page) => call(id, `/v1/workouts/events?page=${page}&pageSize=10&since=${encodeURIComponent(since)}`),
   workout: async (w) => { const r = await call(id, `/v1/workouts/${encodeURIComponent(w)}`); return r.workout ?? r; },
   postRoutine: (body) => call(id, '/v1/routines', { method: 'POST', body }),
+  template: async (t) => { const r = await call(id, `/v1/exercise_templates/${encodeURIComponent(t)}`); return r?.exercise_template ?? r; },
   templates: (page) => call(id, `/v1/exercise_templates?page=${page}&pageSize=100`),
 });
 export const clientFor = (user) => (user.demo ? mockClient(user.id) : liveClient(user.id));

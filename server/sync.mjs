@@ -2,13 +2,18 @@ import { store } from './db.mjs';
 import { clientFor } from './hevy.mjs';
 const running = new Map();
 export const isSyncing = (id) => running.has(id);
+// The exercise list, custom ones included. It is read again now and then, because people add exercises and change their muscles in Hevy.
+const LIST_AGE = 6 * 36e5, row = (t) => ({ t: t.title, m: t.primary_muscle_group ?? null, o: t.secondary_muscle_groups ?? [], k: t.type ?? null, c: !!t.is_custom });
 export async function templates(userId, need = [], force = false) {
-  let known = store.user(userId).templates ?? null;
-  if (known && !force && need.every((id) => known[id])) return known;
-  known = {}; const client = clientFor(store.user(userId));
-  for (let p = 1, n = 1; p <= n; p++) { const r = await client.templates(p); n = r.page_count ?? 1; for (const t of r.exercise_templates) known[t.id] = { t: t.title, m: t.primary_muscle_group ?? null, o: t.secondary_muscle_groups ?? [], k: t.type ?? null, c: !!t.is_custom }; }
-  for (const id of need) known[id] ??= { t: '', m: null, o: [], k: null, c: true };
-  store.patchUser(userId, { templates: known }); return known;
+  const old = store.user(userId).templates ?? null;
+  if (old && !force && need.every((id) => old[id])) return old;
+  const known = {}, client = clientFor(store.user(userId));
+  for (let p = 1, n = 1; p <= n; p++) { const r = await client.templates(p); n = r.page_count ?? 1; for (const t of r.exercise_templates) known[t.id] = row(t); }
+  // An exercise that was deleted in Hevy keeps its muscles for the old workouts, but is not offered any more.
+  const used = new Set([...need, ...store.workouts(userId).flatMap((w) => w.ex.map((e) => e.id))]); let asks = 10;
+  for (const id of used) { if (known[id]) continue; if (old?.[id]?.t) { known[id] = { ...old[id], gone: true }; continue; }
+    const one = client.template && asks-- > 0 ? await client.template(id).catch((e) => { if (e.status === 401) throw e; return null; }) : null; known[id] = one?.title ? { ...row(one), gone: true } : { t: '', m: null, o: [], k: null, c: true }; }
+  if (store.user(userId)) store.patchUser(userId, { templates: known, templatesAt: Date.now() }); return known;
 }
 // Keeps only what the app counts: names, times and numbers. Descriptions, photos and private notes are dropped here, before anything is stored.
 export const slim = (w, notes = false) => ({ id: w.id, title: w.title ?? '', start_time: w.start_time, end: w.end_time,
@@ -20,7 +25,7 @@ export async function keep(userId, workouts) {
   if (store.user(userId)) for (const w of workouts) store.saveWorkout(userId, slim(w, pickNotes));
 }
 // The first read can be long. It remembers its page, so it can stop at `until` and go on in the next request.
-export function sync(userId, until = Infinity) {
+export function sync(userId, until = Infinity, fresh = false) {
   if (running.has(userId)) return running.get(userId);
   const job = (async () => {
     const u = store.user(userId), client = clientFor(u), began = new Date().toISOString();
@@ -35,6 +40,7 @@ export function sync(userId, until = Infinity) {
         for (const e of r.events ?? []) { const id = e.workout?.id ?? e.id; if (seen.has(id)) continue; seen.add(id); if (e.type === 'deleted') store.deleteWorkout(userId, id); else updated.push(e.workout); }
       }
       await keep(userId, updated);
+      const now = store.user(userId); if (now && (fresh || Date.now() - (now.templatesAt ?? 0) > LIST_AGE)) await templates(userId, [], true).catch((e) => { if (e.status === 401) throw e; }); // the old list still works
     }
     store.patchUser(userId, { syncedAt: began, syncError: null });
   })().catch((e) => { if (store.user(userId)) store.patchUser(userId, { syncError: e.status === 429 ? 'Hevy is busy. We will try again in a few minutes.' : 'We could not reach Hevy just now.' }); throw e; }).finally(() => running.delete(userId));

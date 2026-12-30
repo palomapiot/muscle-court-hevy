@@ -71,7 +71,7 @@ export function createApp({ name, seed, extra = () => ({}), routes: mine = {}, n
     'GET /api/state': async (u, _q, res) => {
       if (cloud) { if (!u.demo && Date.now() - Date.parse(u.syncedAt ?? 0) > 6e4 || !u.demo && !u.syncedAt) { if (await cloud.lock(u.id)) { await cloud.load(u.id); if (store.user(u.id)) await sync(u.id, Date.now() + 6000).catch(() => {}); } } const now = store.user(u.id); if (!now) throw fail(401, 'Signed out'); return send(res, 200, state(now)); }
       if (!u.demo && !isSyncing(u.id) && Date.now() - Date.parse(u.syncedAt ?? 0) > 6e4) sync(u.id).catch(() => {}); send(res, 200, state(u)); },
-    'POST /api/sync': async (u, _q, res) => { await sync(u.id, cloud ? Date.now() + 2e4 : undefined); ok(res, u.id, true); },
+    'POST /api/sync': async (u, _q, res) => { await sync(u.id, cloud ? Date.now() + 2e4 : undefined, true); ok(res, u.id, true); },
     'DELETE /api/account': (u, _q, res) => { store.deleteUser(u.id); send(res, 200, { ok: true }, { 'Set-Cookie': cookie(SID, '', 0) }); },
     'POST /auth/logout': (_u, req, res) => { store.endSession(cookies(req)[SID]); send(res, 200, { ok: true }, { 'Set-Cookie': cookie(SID, '', 0) }); },
     ...Object.fromEntries(Object.entries(mine).map(([k, f]) => [k, async (u, req, res) => { await f(u, req.method === 'GET' ? {} : await json(req)); ok(res, u.id); }])),

@@ -2,7 +2,7 @@
 import { createServer } from 'node:http'; import { mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 const body = async (r) => { let s = ''; for await (const c of r) s += c; return s; };
 export async function start({ workouts, templates }) {
-  const H = { access: 'a1', refresh: 'r1', refreshes: 0, revoked: false, routines: [], status: 200, dir: mkdtempSync(join(tmpdir(), 'hevyapp-')) };
+  const H = { templates, access: 'a1', refresh: 'r1', refreshes: 0, revoked: false, routines: [], status: 200, dir: mkdtempSync(join(tmpdir(), 'hevyapp-')) };
   const hevy = createServer(async (q, r) => {
     const b = await body(q), j = (o, c = 200) => { r.writeHead(c, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(o)); }, p = q.url.split('?')[0];
     if (p === '/api/token') { const f = new URLSearchParams(b); if (f.get('grant_type') === 'refresh_token') { H.refreshes++; if (H.revoked || f.get('refresh_token') !== H.refresh) return j({}, 400); H.refresh += 'x'; H.access += 'x'; } return j({ access_token: H.access, refresh_token: H.refresh, expires_in: 3600, user_id: 'u1', username: 'jane' }); }

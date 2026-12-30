@@ -26,7 +26,7 @@ export function starter(id, T, list) { const k = T[id].k, l = lastSets(id, list)
 // Puts the exercises of a sentence in the routine. One that is already there only gets the sets it is missing.
 export function addSentence(d, ex, T) {
   const out = { ...d, ex: [...d.ex] };
-  for (const e of ex) { const set = pick(e.k, e.secs ? { s: e.secs } : e.k === 'duration' ? { s: 30 } : { r: e.reps ?? 10, kg: e.kg ?? null }), i = out.ex.findIndex((x) => x.id === e.id); if (i < 0) { out.ex.push({ id: e.id, rest: 90, sets: Array.from({ length: e.sets }, () => ({ ...set })) }); continue; }
+  for (const e of ex) { const set = pick(e.k, { ...blank(e.k), ...(e.secs && { s: e.secs }), r: e.reps ?? 10, kg: e.kg ?? null }), i = out.ex.findIndex((x) => x.id === e.id); if (i < 0) { out.ex.push({ id: e.id, rest: 90, sets: Array.from({ length: e.sets }, () => ({ ...set })) }); continue; }
     const have = out.ex[i], more = e.sets - have.sets.filter((s) => s.t !== 'w').length; if (more > 0) out.ex[i] = { ...have, sets: [...have.sets, ...Array.from({ length: more }, () => ({ ...set }))].slice(0, MAX_SETS) }; }
   return clean(out, T);
 }
